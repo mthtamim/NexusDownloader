@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NEXUS Downloader</string>
+    <string name="dashboard_title">Downloads</string>
+    <string name="hint_url">Paste a video or file URL…</string>
+    <string name="action_analyze">Analyze</string>
+    <string name="action_download">Download</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="label_engine">Engine</string>
+    <string name="label_formats">Formats</string>
+    <string name="empty_tasks">No downloads yet. Paste a URL above to start.</string>
+    <string name="analyzing">Analyzing…</string>
+    <string name="error_analyze_failed">Could not analyze this URL.</string>
+    <string name="notif_channel_downloads">Downloads</string>
+    <string name="notif_download_active">Download in progress</string>
+</resources>
