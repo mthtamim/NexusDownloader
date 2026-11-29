@@ -100,11 +100,12 @@ dependencies {
     ksp("androidx.room:room-compiler:2.8.5")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
 
-    // ---- Hilt (corrected 2026-11-29, CI run #4) ----
-    // com.google.dagger Hilt is 2.57.1 (official docs). "1.4.0" is the
-    // androidx.hilt line, which is correct for hilt-work below.
-    implementation("com.google.dagger:hilt-android:2.57.1")
-    ksp("com.google.dagger:hilt-compiler:2.57.1")
+    // ---- Hilt (corrected 2026-11-29, CI runs #4/#5) ----
+    // com.google.dagger Hilt is 2.59.2 — 2.57.1 fails on AGP 9
+    // ("Android BaseExtension not found"). "1.4.0" is the androidx.hilt
+    // line, which is correct for hilt-work below.
+    implementation("com.google.dagger:hilt-android:2.59.2")
+    ksp("com.google.dagger:hilt-compiler:2.59.2")
     // Hilt WorkManager integration (androidx.hilt 1.4.0, released 1 Jul 2026).
     implementation("androidx.hilt:hilt-work:1.4.0")
     // Hilt navigation-compose (for hiltViewModel() in Compose) — NOT
