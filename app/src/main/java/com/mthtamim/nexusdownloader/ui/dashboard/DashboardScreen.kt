@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,9 +46,12 @@ import com.mthtamim.nexusdownloader.core.model.DownloadStatus
 fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
 
+    // Phone test 29 Nov 2026: with targetSdk 36 edge-to-edge is enforced,
+    // so without this the title draws under the status bar (clipped).
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .systemBarsPadding()
             .padding(16.dp),
     ) {
         Text(

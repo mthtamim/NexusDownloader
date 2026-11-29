@@ -59,7 +59,11 @@ class DashboardViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             diagnostics = withContext(Dispatchers.IO) {
-                val ffmpegVersion = runCatching { ffmpeg.ffmpegVersion() }.getOrDefault("unavailable")
+                // Phone test 29 Nov 2026 showed "unavailable" with no
+                // reason. Show the exception name so the next screenshot
+                // says WHY the probe failed instead of just failing.
+                val ffmpegVersion = runCatching { ffmpeg.ffmpegVersion() }
+                    .getOrElse { "unavailable (${it.javaClass.simpleName})" }
                 val aria2State = if (aria2.isBinaryPresent()) {
                     "present (${aria2.binaryVersion() ?: "version unknown"})"
                 } else {
