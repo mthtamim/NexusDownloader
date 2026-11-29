@@ -1,0 +1,61 @@
+# NEXUS Downloader — CI (Phase 2 prototype).
+# Builds the debug APK only. No signing, no release publishing yet.
+# This VM has no Java/Android SDK, so the first real build happens here.
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages (platform 36, build-tools 36, NDK 28.2.13676358)
+        run: |
+          echo "y" | sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      # NOTE: `gradle` (not ./gradlew) is used because the real wrapper jar
+      # is not generated yet — see gradlew. Once `gradle wrapper
+      # --gradle-version 9.3.1` has been run and committed, switch this to
+      # ./gradlew.
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: 16 KB page-size alignment check
+        run: |
+          APK=$(find app/build/outputs/apk/debug -name '*.apk' | head -n 1)
+          echo "APK: $APK"
+          test -n "$APK"
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -n 1)
+          echo "zipalign: $ZIPALIGN"
+          "$ZIPALIGN" -c -P 16 4 "$APK"
+          echo "16 KB page-size alignment: OK"
+          ls -lh "$APK"
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
