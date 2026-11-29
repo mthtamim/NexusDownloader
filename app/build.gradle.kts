@@ -138,6 +138,14 @@ dependencies {
     implementation("dev.ffmpegkit-maintained:yt-dlp-android:2.0.2")
     // FFmpeg LGPL build (`-https` variant). NEVER use a `-gpl` variant.
     implementation("dev.ffmpegkit-maintained:ffmpeg-kit-https:8.1.7")
+    // Phone test 29 Nov 2026: FFmpegKitConfig's static init needs
+    // com.arthenica.smartexception.java.Exceptions, but the
+    // ffmpeg-kit-https 8.1.7 POM declares NO dependencies, so Gradle
+    // never pulls it in — the probe died with NoClassDefFoundError
+    // ("Failed resolution of: Lcom/arthenica/smartexception/java/Exceptions;").
+    // Verified: smart-exception-java 0.2.1 (latest on Maven Central)
+    // contains that class.
+    implementation("com.arthenica:smart-exception-java:0.2.1")
 
     // ---- Tests ----
     testImplementation("junit:junit:4.13.2")

@@ -43,17 +43,27 @@ import kotlin.coroutines.resumeWithException
  * - `YtDlp.updateYtDlp(context, callback)` exists in 2.x but is the
  *   in-app updater — never call it (free version: no in-app update).
  *
+ * BUNDLED yt-dlp VERSION (verified 29 Nov 2026 from the 2.0.2 AAR's
+ * `yt_dlp/version.pyc`): **2026.06.09** — about 5.5 months old, past
+ * yt-dlp's 90-day staleness warning. Phase 1's "2026.11.23" was
+ * WRONG (that is the latest standalone release, not what this AAR
+ * bundles). The library's `updateYtDlp()` is a stub that just says
+ * in-app update is unsupported, and 2.0.2 is the latest
+ * yt-dlp-android release — so the bundled yt-dlp CANNOT be updated
+ * until the library ships a newer version.
+ *
  * PHONE TEST (29 Nov 2026): plain YouTube extract 403s
- * ("unable to download video data: HTTP Error 403"). Root cause:
- * the 2.0.2 AAR bundles NO JavaScript runtime, and bundled yt-dlp
- * 2026.11.23 dropped `web` from its default player clients — with no
- * JS runtime the default set collapses to `visionos` only, which
- * YouTube 403s. Workaround (ytdlp.org player-client guide): force
- * the web clients with `--extractor-args
- * "youtube:player_client=web_safari,mweb,tv"` on every request
- * (see [youTubeClientArgs]). A bundled QuickJS runtime
- * (`--js-runtimes quickjs:<path>`) is the longer-term fix, not done
- * here — it needs a native qjs binary first.
+ * ("unable to download video data: HTTP Error 403") — still 403s
+ * with the web-client override (run #15/#16 builds, WiFi). Likely
+ * causes, in order: (1) the stale June extractor against November
+ * YouTube (SABR / PO-token wall — ytdlp.org's first fix is "update
+ * yt-dlp", which we cannot do yet); (2) no JavaScript runtime in
+ * the AAR, so the `n` signature challenge can't be solved;
+ * (3) the shared mess-WiFi IP may be flagged (no SIM in the phone,
+ * so no mobile-data test). Workaround (see [youTubeClientArgs]):
+ * `player_client=all` sweeps every client in one pass. A bundled
+ * QuickJS runtime (`--js-runtimes quickjs:<path>`) is a longer-term
+ * fix, not done here — it needs a native qjs binary first.
  *
  * UNCERTAINTY (marked where it occurs, CI/phone tests must confirm):
  * 1. `YtDlpRequest.addOption(String)` single-argument form for flag-only
@@ -198,7 +208,7 @@ class YtDlpAndroidAdapter @Inject constructor(
      * sites are untouched.
      */
     private fun youTubeClientArgs(request: YtDlpRequest): YtDlpRequest =
-        request.addOption("--extractor-args", "youtube:player_client=web_safari,mweb,tv")
+        request.addOption("--extractor-args", "youtube:player_client=all")
 
     /**
      * Runs a request through `YtDlp.executeAsync` so the calling coroutine
