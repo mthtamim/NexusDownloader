@@ -175,20 +175,21 @@ class YtDlpAndroidAdapter @Inject constructor(
     }
 
     override suspend fun bundledVersion(): String? = withContext(Dispatchers.IO) {
-        runCatching {
-            ensureInitialized()
-            // FIX (phone test 29 Nov 2026): the old probe read the
-            // version from callback lines, but `--version` prints to
-            // stdout, which the callback never delivers — so the
-            // dashboard always showed "unknown" even though yt-dlp
-            // works. Read YtDlpResponse.output instead.
-            // UNCERTAINTY (2): empty-URL --version probe — see class doc.
-            val request = YtDlpRequest("").addOption("--version")
-            val response = executeRequest(request, null)
-            response.output?.lines()
-                ?.firstOrNull { it.trim().matches(Regex("\\d{4}\\.\\d{2}\\.\\d{2}.*")) }
-                ?.trim()
-        }.getOrNull()
+        // NOTE (phone test 29 Nov 2026): exceptions propagate on purpose
+        // — the ViewModel shows the failure reason in diagnostics.
+        // Returns null only when the probe ran but printed no version.
+        ensureInitialized()
+        // FIX (phone test 29 Nov 2026): the old probe read the
+        // version from callback lines, but `--version` prints to
+        // stdout, which the callback never delivers — so the
+        // dashboard always showed "unknown" even though yt-dlp
+        // works. Read YtDlpResponse.output instead.
+        // UNCERTAINTY (2): empty-URL --version probe — see class doc.
+        val request = YtDlpRequest("").addOption("--version")
+        val response = executeRequest(request, null)
+        response.output?.lines()
+            ?.firstOrNull { it.trim().matches(Regex("\\d{4}\\.\\d{2}\\.\\d{2}.*")) }
+            ?.trim()
     }
 
     /**

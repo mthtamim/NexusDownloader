@@ -60,17 +60,26 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch {
             diagnostics = withContext(Dispatchers.IO) {
                 // Phone test 29 Nov 2026 showed "unavailable" with no
-                // reason. Show the exception name so the next screenshot
-                // says WHY the probe failed instead of just failing.
-                val ffmpegVersion = runCatching { ffmpeg.ffmpegVersion() }
-                    .getOrElse { "unavailable (${it.javaClass.simpleName})" }
+                // reason, then "unavailable (NoClassDefFoundError)".
+                // Show the exception MESSAGE too: it names the missing
+                // class (NoClassDefFoundError) or the failing .so
+                // (UnsatisfiedLinkError dlopen message). Class.forName
+                // first distinguishes "class absent from the APK"
+                // (ClassNotFoundException) from "class present but its
+                // static init / native load failed".
+                val ffmpegVersion = runCatching {
+                    Class.forName("com.arthenica.ffmpegkit.FFmpegKitConfig")
+                    ffmpeg.ffmpegVersion()
+                }.getOrElse { "unavailable (${it.javaClass.simpleName}: ${it.message})" }
                 val aria2State = if (aria2.isBinaryPresent()) {
                     "present (${aria2.binaryVersion() ?: "version unknown"})"
                 } else {
                     "NOT bundled (see jniLibs README)"
                 }
-                val ytdlpVersion = runCatching { ytDlp.bundledVersion() }.getOrNull()
-                    ?: "unknown (see test #8)"
+                val ytdlpVersion = runCatching { ytDlp.bundledVersion() }.fold(
+                    onSuccess = { it ?: "unknown (no version line in output)" },
+                    onFailure = { "unknown (${it.javaClass.simpleName}: ${it.message})" },
+                )
                 "FFmpeg: $ffmpegVersion • aria2c: $aria2State • yt-dlp bundled: $ytdlpVersion"
             }
         }
