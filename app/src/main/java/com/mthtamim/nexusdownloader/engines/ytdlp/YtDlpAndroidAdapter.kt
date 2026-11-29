@@ -1,11 +1,11 @@
 package com.mthtamim.nexusdownloader.engines.ytdlp
 
 import android.content.Context
-import com.lucquebec.ytdlp.DownloadProgressCallback
-import com.lucquebec.ytdlp.YtDlp
-import com.lucquebec.ytdlp.YtDlpException
-import com.lucquebec.ytdlp.YtDlpRequest
-import com.lucquebec.ytdlp.YtDlpResponse
+import dev.ffmpegkit_maintained.ytdlp.DownloadProgressCallback
+import dev.ffmpegkit_maintained.ytdlp.YtDlp
+import dev.ffmpegkit_maintained.ytdlp.YtDlpException
+import dev.ffmpegkit_maintained.ytdlp.YtDlpRequest
+import dev.ffmpegkit_maintained.ytdlp.YtDlpResponse
 import com.mthtamim.nexusdownloader.core.model.MediaFormat
 import com.mthtamim.nexusdownloader.core.model.MediaInfo
 import com.mthtamim.nexusdownloader.core.model.YtDlpDownloadRequest
@@ -28,7 +28,9 @@ import kotlin.coroutines.resumeWithException
  * (embedded CPython 3.13 via Chaquopy, in-process — Phase 1 decision).
  *
  * API facts verified against the library's own sources (2026-11-29):
- * - Package `com.lucquebec.ytdlp`; `YtDlp.init(context)` throws
+ * - Package `dev.ffmpegkit_maintained.ytdlp` (verified from the 2.0.2
+ *   AAR's classes.jar — Phase 1's `com.lucquebec.ytdlp` was WRONG);
+ *   `YtDlp.init(context)` throws
  *   `YtDlpException`; `YtDlpRequest(url).setOutputTemplate(..)
  *   .addOption("-f", "..")`; `YtDlp.execute(request, callback)` and
  *   `YtDlp.executeAsync(request, callback)` returning
@@ -38,7 +40,8 @@ import kotlin.coroutines.resumeWithException
  * - `DownloadProgressCallback.onProgressUpdate(float progress,
  *   long etaInSeconds, String line)` — progress is a 0..100 percent
  *   (README example logs `progress + "% - ETA " + eta + "s"`).
- * - `YtDlp.updateYtDlp()` was REMOVED in 2.0.0 — never call it.
+ * - `YtDlp.updateYtDlp(context, callback)` exists in 2.x but is the
+ *   in-app updater — never call it (free version: no in-app update).
  *
  * UNCERTAINTY (marked where it occurs, CI/phone tests must confirm):
  * 1. `YtDlpRequest.addOption(String)` single-argument form for flag-only

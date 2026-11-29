@@ -13,18 +13,16 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
 /**
- * User-initiated data transfer worker (UIDT, API 34+).
+ * Background worker for long downloads (expedited WorkManager request).
  *
- * This is the MAIN background path for long downloads (Phase 1
- * decision): `dataSync` foreground services are capped at 6h/24h on
- * Android 15, while a UIDT job is the system's own mechanism for
- * user-started transfers and survives the app going to background.
- *
- * NOTE on the builder calls below: `setUserInitiated(true)` and
- * `setEstimatedNetworkBytes(..)` are the UIDT API as described in the
- * Phase 1 report (Task C §5) for WorkManager 2.12.0. CI must confirm
- * they exist on `OneTimeWorkRequest.Builder` in 2.12.0; if the API
- * moved, this is the one place to fix.
+ * CORRECTION (CI run #11, 2026-11-29): Phase 1's "UIDT via WorkManager"
+ * was wrong. `setUserInitiated()` / `setEstimatedNetworkBytes()` are
+ * `JobInfo.Builder` methods (platform JobScheduler, API 34+) — the
+ * official docs state "There is currently no Jetpack library that
+ * supports UIDT jobs", and WorkManager 2.12.0's Builder bytecode has
+ * neither method. A real UIDT job needs a JobScheduler JobService
+ * (Phase 4+); for the prototype this expedited request is the path,
+ * with the `dataSync` foreground service as the small-job path.
  */
 @HiltWorker
 class DownloadWorker @AssistedInject constructor(
@@ -47,12 +45,10 @@ class DownloadWorker @AssistedInject constructor(
     companion object {
         const val KEY_TASK_ID = "task_id"
 
-        fun buildRequest(taskId: String, estimatedBytes: Long): OneTimeWorkRequest =
+        fun buildRequest(taskId: String): OneTimeWorkRequest =
             OneTimeWorkRequestBuilder<DownloadWorker>()
                 .setInputData(workDataOf(KEY_TASK_ID to taskId))
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .setUserInitiated(true)
-                .setEstimatedNetworkBytes(estimatedBytes)
                 .build()
     }
 }

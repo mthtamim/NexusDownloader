@@ -63,7 +63,8 @@ class DownloadForegroundService : Service() {
      * Downloads resume via WorkManager/UIDT; Room already has the
      * latest progress and the `.part` file is on disk.
      */
-    override fun onTimeout() {
+    // Service.onTimeout takes the startId (no-arg form does not exist).
+    override fun onTimeout(startId: Int) {
         stopSelf()
     }
 
