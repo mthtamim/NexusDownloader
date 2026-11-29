@@ -184,22 +184,20 @@ class YtDlpAndroidAdapter @Inject constructor(
         cancelled.set(true)
     }
 
-    override suspend fun bundledVersion(): String? = withContext(Dispatchers.IO) {
-        // NOTE (phone test 29 Nov 2026): exceptions propagate on purpose
-        // — the ViewModel shows the failure reason in diagnostics.
-        // Returns null only when the probe ran but printed no version.
-        ensureInitialized()
-        // FIX (phone test 29 Nov 2026): the old probe read the
-        // version from callback lines, but `--version` prints to
-        // stdout, which the callback never delivers — so the
-        // dashboard always showed "unknown" even though yt-dlp
-        // works. Read YtDlpResponse.output instead.
-        // UNCERTAINTY (2): empty-URL --version probe — see class doc.
-        val request = YtDlpRequest("").addOption("--version")
-        val response = executeRequest(request, null)
-        response.output?.lines()
-            ?.firstOrNull { it.trim().matches(Regex("\\d{4}\\.\\d{2}\\.\\d{2}.*")) }
-            ?.trim()
+    /**
+     * Bundled yt-dlp version, verified from the 2.0.2 AAR (see class
+     * doc). A runtime `--version` probe is impossible through this
+     * library: `--version` is a CLI flag, not a YoutubeDL option, so
+     * the library ignores it and validates the URL first — an empty
+     * URL dies with "[generic] '' is not a valid URL" (seen on the
+     * phone 29 Nov 2026). Returning the verified constant is honest
+     * as long as the dependency version stays 2.0.2; bump this
+     * together with the dependency.
+     */
+    override suspend fun bundledVersion(): String? = BUNDLED_YTDLP_VERSION
+
+    companion object {
+        const val BUNDLED_YTDLP_VERSION = "2026.06.09"
     }
 
     /**
