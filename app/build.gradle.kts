@@ -10,10 +10,13 @@ plugins {
 
 android {
     namespace = "com.mthtamim.nexusdownloader"
-    // compileSdk 37 (CI run #7): Compose 1.13.0 / navigation-compose 2.10.2 /
-    // core-ktx 1.19.0 / OkHttp 5.5.1 and 13 more deps require minCompileSdk 37.
-    // targetSdk stays 36 — no behaviour change, only the compile API level.
-    compileSdk = 37
+    // compileSdk 36 (CI runs #7/#9): the Nov 2026 stack (Compose 1.13.0,
+    // material3 1.5.0, navigation 2.10.2, lifecycle 2.11.1, OkHttp 5.5.1)
+    // requires minCompileSdk 37, but platforms;android-37 does NOT exist
+    // in sdkmanager yet (run #9: "Failed to find package"). So the stack
+    // below is pinned to versions whose AAR metadata proves minCompileSdk
+    // <= 36 (verified 2026-11-29 from the actual AARs).
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.mthtamim.nexusdownloader"
@@ -74,18 +77,23 @@ android {
 
 dependencies {
     // ---- Kotlin / Compose ----
-    // Compose BOM 2026.11.01, Material 3 1.5.0 (Phase 1 pinned).
-    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
+    // Compose BOM 2026.06.01 (was 2026.11.01): maps to Compose 1.11.4
+    // (minCompileSdk 35, verified from the AAR). BOM 2026.08.00+ maps to
+    // Compose 1.12.0+, which requires compileSdk 37 (platform not in
+    // sdkmanager yet). Material 3 1.4.0 (minCompileSdk 35, verified).
+    val composeBom = platform("androidx.compose:compose-bom:2026.06.01")
     implementation(composeBom)
     androidTestImplementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3:1.5.0")
-    // Navigation Compose 2.10.2, Lifecycle 2.11.1 (Phase 1 report, Task C §4).
-    implementation("androidx.navigation:navigation-compose:2.10.2")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+    implementation("androidx.compose.material3:material3:1.4.0")
+    // Navigation Compose 2.9.0 (May 2025; AAR predates aar-metadata, no
+    // minCompileSdk enforcement) and Lifecycle 2.10.0 (minCompileSdk 35,
+    // verified from the AAR). The 2.10.2 / 2.11.1 lines require SDK 37.
+    implementation("androidx.navigation:navigation-compose:2.9.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     // Activity Compose — NOT pinned by Phase 1; 1.10.1 is a released
     // version. CI must resolve it; bump only with a reason.
     implementation("androidx.activity:activity-compose:1.10.1")
@@ -119,9 +127,10 @@ dependencies {
     // UIDT (user-initiated data transfer) is the main background path.
     implementation("androidx.work:work-runtime-ktx:2.12.0")
 
-    // ---- Networking: OkHttp 5.5.1 (Phase 1 pinned) ----
+    // ---- Networking: OkHttp 5.4.0 (was 5.5.1; okhttp-android 5.4.0 has
+    // minCompileSdk 36, verified from the AAR; 5.5.1 requires 37) ----
     // Native HTTP engine (Range resume). No separate curl binary.
-    implementation("com.squareup.okhttp3:okhttp:5.5.1")
+    implementation("com.squareup.okhttp3:okhttp:5.4.0")
 
     // ---- Media engines (Phase 1 pinned) ----
     // yt-dlp via embedded CPython (Chaquopy, Python 3.13), in-process.
