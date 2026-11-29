@@ -1,4 +1,8 @@
-package com.mthtamim.nexusdownloader.engines.native
+// NOTE (CI run #7): package was `...engines.native` — KSP rejects `native`
+// as a package segment (Java keyword). Renamed to `nativehttp`; the file
+// still lives in the engines/native/ directory (snapshot push cannot delete
+// the old path — move the file in a later cleanup if desired).
+package com.mthtamim.nexusdownloader.engines.nativehttp
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext

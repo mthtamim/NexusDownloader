@@ -10,7 +10,10 @@ plugins {
 
 android {
     namespace = "com.mthtamim.nexusdownloader"
-    compileSdk = 36
+    // compileSdk 37 (CI run #7): Compose 1.13.0 / navigation-compose 2.10.2 /
+    // core-ktx 1.19.0 / OkHttp 5.5.1 and 13 more deps require minCompileSdk 37.
+    // targetSdk stays 36 — no behaviour change, only the compile API level.
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.mthtamim.nexusdownloader"

@@ -6,7 +6,7 @@ import com.mthtamim.nexusdownloader.core.data.AppDatabase
 import com.mthtamim.nexusdownloader.core.data.DownloadTaskDao
 import com.mthtamim.nexusdownloader.engines.aria2.Aria2cClient
 import com.mthtamim.nexusdownloader.engines.ffmpeg.FFmpegKitWrapper
-import com.mthtamim.nexusdownloader.engines.native.NativeHttpDownloader
+import com.mthtamim.nexusdownloader.engines.nativehttp.NativeHttpDownloader
 import com.mthtamim.nexusdownloader.engines.ytdlp.YtDlpAdapter
 import com.mthtamim.nexusdownloader.engines.ytdlp.YtDlpAndroidAdapter
 import dagger.Module
