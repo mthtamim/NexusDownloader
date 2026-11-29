@@ -43,6 +43,18 @@ import kotlin.coroutines.resumeWithException
  * - `YtDlp.updateYtDlp(context, callback)` exists in 2.x but is the
  *   in-app updater — never call it (free version: no in-app update).
  *
+ * PHONE TEST (29 Nov 2026): plain YouTube extract 403s
+ * ("unable to download video data: HTTP Error 403"). Root cause:
+ * the 2.0.2 AAR bundles NO JavaScript runtime, and bundled yt-dlp
+ * 2026.11.23 dropped `web` from its default player clients — with no
+ * JS runtime the default set collapses to `visionos` only, which
+ * YouTube 403s. Workaround (ytdlp.org player-client guide): force
+ * the web clients with `--extractor-args
+ * "youtube:player_client=web_safari,mweb,tv"` on every request
+ * (see [youTubeClientArgs]). A bundled QuickJS runtime
+ * (`--js-runtimes quickjs:<path>`) is the longer-term fix, not done
+ * here — it needs a native qjs binary first.
+ *
  * UNCERTAINTY (marked where it occurs, CI/phone tests must confirm):
  * 1. `YtDlpRequest.addOption(String)` single-argument form for flag-only
  *    options (`--dump-json`, `--skip-download`): the 1.0.0 source forwards
@@ -90,6 +102,7 @@ class YtDlpAndroidAdapter @Inject constructor(
         val request = YtDlpRequest(url)
             .addOption("--dump-json")
             .addOption("--skip-download")
+        youTubeClientArgs(request)
         executeRequest(request, callback)
         val jsonText = jsonLines.firstOrNull()
             ?: throw IllegalStateException("yt-dlp returned no JSON metadata for this URL")
@@ -111,6 +124,7 @@ class YtDlpAndroidAdapter @Inject constructor(
         val ytRequest = YtDlpRequest(request.url)
             .setOutputTemplate(File(request.outputDir, request.outputTemplate).absolutePath)
             .addOption("-f", request.formatSelector)
+        youTubeClientArgs(ytRequest)
         if (request.writeSubtitles) {
             ytRequest.addOption("--write-subs")
             ytRequest.addOption("--sub-langs", request.subtitleLanguages.joinToString(","))
@@ -163,15 +177,27 @@ class YtDlpAndroidAdapter @Inject constructor(
     override suspend fun bundledVersion(): String? = withContext(Dispatchers.IO) {
         runCatching {
             ensureInitialized()
-            val lines = mutableListOf<String>()
-            val callback = DownloadProgressCallback { _, _, line -> lines.add(line) }
+            // FIX (phone test 29 Nov 2026): the old probe read the
+            // version from callback lines, but `--version` prints to
+            // stdout, which the callback never delivers — so the
+            // dashboard always showed "unknown" even though yt-dlp
+            // works. Read YtDlpResponse.output instead.
             // UNCERTAINTY (2): empty-URL --version probe — see class doc.
             val request = YtDlpRequest("").addOption("--version")
-            executeRequest(request, callback)
-            lines.firstOrNull { it.trim().matches(Regex("\\d{4}\\.\\d{2}\\.\\d{2}.*")) }
+            val response = executeRequest(request, null)
+            response.output?.lines()
+                ?.firstOrNull { it.trim().matches(Regex("\\d{4}\\.\\d{2}\\.\\d{2}.*")) }
                 ?.trim()
         }.getOrNull()
     }
+
+    /**
+     * YouTube player-client override (see class doc). The `youtube:`
+     * prefix means this only affects the YouTube extractor — other
+     * sites are untouched.
+     */
+    private fun youTubeClientArgs(request: YtDlpRequest): YtDlpRequest =
+        request.addOption("--extractor-args", "youtube:player_client=web_safari,mweb,tv")
 
     /**
      * Runs a request through `YtDlp.executeAsync` so the calling coroutine
