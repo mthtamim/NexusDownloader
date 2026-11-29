@@ -23,8 +23,12 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Nexus"
-        android:extractNativeLibs="true">
+        android:theme="@style/Theme.Nexus">
+        <!-- NOTE (CI run #12): android:extractNativeLibs must NOT be set
+             here — AGP 9 fails :app:packageDebug on it. Native-lib
+             packaging is controlled by packaging.jniLibs.useLegacyPackaging
+             in app/build.gradle.kts (false = .so loaded from the APK,
+             required for the 16 KB page-size alignment check). -->
 
         <activity
             android:name=".MainActivity"
